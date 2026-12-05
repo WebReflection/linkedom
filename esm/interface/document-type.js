@@ -1,5 +1,7 @@
 import {DOCUMENT_TYPE_NODE} from '../shared/constants.js';
+import {NEXT, PREV} from '../shared/symbols.js';
 import {documentTypeAsJSON} from '../shared/jsdon.js';
+import {remove} from '../mixin/child-node.js';
 
 import {Node} from './node.js';
 
@@ -13,6 +15,8 @@ export class DocumentType extends Node {
     this.publicId = publicId;
     this.systemId = systemId;
   }
+
+  remove() { remove(this[PREV], this, this[NEXT]); }
 
   cloneNode() {
     const {ownerDocument, name, publicId, systemId} = this;
