@@ -4,6 +4,7 @@
 import {
   ATTRIBUTE_NODE,
   DOCUMENT_FRAGMENT_NODE,
+  DOCUMENT_TYPE_NODE,
   ELEMENT_NODE,
   TEXT_NODE,
   NODE_END,
@@ -246,12 +247,12 @@ export class ParentNode extends Node {
         }
         break;
       }
+      case DOCUMENT_TYPE_NODE:
       case TEXT_NODE:
       case COMMENT_NODE:
       case CDATA_SECTION_NODE:
         node.remove();
       /* eslint no-fallthrough:0 */
-      // this covers DOCUMENT_TYPE_NODE too
       default:
         node.parentNode = this;
         knownSiblings(next[PREV], node, next);

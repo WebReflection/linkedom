@@ -1,6 +1,8 @@
 'use strict';
 const {DOCUMENT_TYPE_NODE} = require('../shared/constants.js');
+const {NEXT, PREV} = require('../shared/symbols.js');
 const {documentTypeAsJSON} = require('../shared/jsdon.js');
+const {remove} = require('../mixin/child-node.js');
 
 const {Node} = require('./node.js');
 
@@ -14,6 +16,8 @@ class DocumentType extends Node {
     this.publicId = publicId;
     this.systemId = systemId;
   }
+
+  remove() { remove(this[PREV], this, this[NEXT]); }
 
   cloneNode() {
     const {ownerDocument, name, publicId, systemId} = this;
