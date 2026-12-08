@@ -11,7 +11,8 @@ import {disconnectedCallback} from '../interface/custom-element-registry.js';
 
 const asFragment = (ownerDocument, nodes) => {
   const fragment = ownerDocument.createDocumentFragment();
-  fragment.append(...nodes);
+  for (const node of nodes)
+    fragment.append(node);
   return fragment;
 };
 

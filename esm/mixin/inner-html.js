@@ -21,7 +21,12 @@ export const setInnerHtml = (node, html) => {
   document[CUSTOM_ELEMENTS] = ownerDocument[CUSTOM_ELEMENTS];
   const {childNodes} = parseFromString(document, ignoreCase(node), html);
 
-  node.replaceChildren(...childNodes.map(setOwnerDocument, ownerDocument));
+  const nodes = childNodes.map(setOwnerDocument, ownerDocument);
+
+  // spreading the nodes into a call overflows the stack on large fragments
+  node.replaceChildren();
+  for (const child of nodes)
+    node.appendChild(child);
 };
 
 function setOwnerDocument(node) {
