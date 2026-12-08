@@ -94,3 +94,11 @@ const xmlDocWithEmptyAttrFromSet = parser.parseFromString(`<hierarchy><android.v
 assert(xmlDocWithEmptyAttrFromSet.firstChild.getAttribute('style'), '');
 assert(xmlDocWithEmptyAttrFromSet.firstChild.outerHTML, '<android.view.View style="" />');
 assert(xmlDocWithEmptyAttrFromSet.innerHTML, '<android.view.View style="" />');
+
+// a fragment with more top level nodes than a call can take as arguments
+const manyNodes = '<i></i>'.repeat(200000);
+const bulk = document.createElement('div');
+bulk.innerHTML = manyNodes;
+assert(bulk.childNodes.length, 200000, 'large innerHTML works');
+bulk.firstChild.outerHTML = manyNodes;
+assert(bulk.childNodes.length, 399999, 'large outerHTML works');

@@ -208,7 +208,7 @@ class Element extends ParentNode {
   set outerHTML(html) {
     const template = this.ownerDocument.createElement('');
     template.innerHTML = html;
-    this.replaceWith(...template.childNodes);
+    replaceWith(this, template.childNodes);
   }
   // </contentRelated>
 
