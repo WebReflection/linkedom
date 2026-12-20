@@ -35,6 +35,15 @@ assert(callCount, 1, 'basicHandler should not have been called after being remov
 
 assert(eventTarget._getParent(), null, 'getParent should return null');
 
+// a target that never had a listener
+const pristine = new EventTarget();
+pristine.removeEventListener('foo', basicHandler);
+assert(
+  pristine.dispatchEvent(new Event('foo')),
+  true,
+  'A target with no listeners should allow removeEventListener and dispatchEvent',
+);
+
 
 // check propagation now
 const BUBBLING_PHASE = 3;
