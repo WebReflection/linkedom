@@ -89,3 +89,27 @@ text.nodeValue = '0'
 assert(text.nodeValue, '0');
 text.nodeValue = '';
 assert(text.nodeValue, '');
+
+node = document.createElement('p');
+node.innerHTML = 'hello<b></b>';
+text = node.firstChild;
+let rest = text.splitText(2);
+assert(text.data, 'he', 'splitText() keeps the first part');
+assert(rest.data, 'llo', 'splitText() returns the second part');
+assert(text.nextSibling, rest, 'splitText() inserts the new node after');
+assert(rest.nextSibling, node.lastChild, 'splitText() keeps the next sibling');
+assert(rest.ownerDocument, document, 'splitText() keeps the ownerDocument');
+assert(node.toString(), '<p>hello<b></b></p>', 'splitText() keeps the same output');
+assert(text.splitText(0).data, 'he', 'splitText(0)');
+assert(text.data, '', 'splitText(0) empties the node');
+assert(rest.splitText(3).data, '', 'splitText(length)');
+text = document.createTextNode('ab');
+rest = text.splitText(1);
+assert(text.data + '|' + rest.data, 'a|b', 'splitText() without a parent');
+assert(rest.parentNode, null, 'splitText() without a parent does not insert');
+for (const offset of [2, -1]) {
+  let error = null;
+  try { text.splitText(offset); } catch (e) { error = e; }
+  assert(error instanceof Error, true, 'splitText(' + offset + ') throws');
+  assert(text.data, 'a', 'splitText(' + offset + ') does not change the node');
+}

@@ -33,6 +33,17 @@ export class Text extends CharacterData {
     return text.join('');
   }
 
+  splitText(offset) {
+    const {ownerDocument, [VALUE]: data} = this;
+    offset >>>= 0;
+    if (offset > data.length)
+      throw new Error('offset is larger than the text length');
+    const text = new Text(ownerDocument, data.slice(offset));
+    this.after(text);
+    this.data = data.slice(0, offset);
+    return text;
+  }
+
   cloneNode() {
     const {ownerDocument, [VALUE]: data} = this;
     return new Text(ownerDocument, data);
