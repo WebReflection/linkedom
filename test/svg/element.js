@@ -41,6 +41,8 @@ svg.setAttribute('style', 'width:100px');
 
 assert(svg.toString(), '<svg style="width:100px" test="123"><rect /></svg>');
 
+assert(svg.getAttribute('class'), null, 'no class attribute');
+
 svg.className = 'a b c';
 assert(svg.getAttribute('class'), 'a b c');
 

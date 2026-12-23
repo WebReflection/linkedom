@@ -43,7 +43,7 @@ class SVGElement extends Element {
 
   getAttribute(name) {
     return name === 'class' ?
-      [...this.classList].join(' ') :
+      (this.hasAttribute(name) ? [...this.classList].join(' ') : null) :
       super.getAttribute(name);
   }
 

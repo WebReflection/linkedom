@@ -227,7 +227,7 @@ class Element extends ParentNode {
 
   getAttribute(name) {
     if (name === 'class')
-      return this.className;
+      return this.hasAttribute(name) ? this.className : null;
     const attribute = this.getAttributeNode(name);
     return attribute && (ignoreCase(this) ? attribute.value : escape(attribute.value));
   }
