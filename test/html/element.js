@@ -141,7 +141,12 @@ node.setAttribute('class', 'a b c');
 assert(node.getAttribute('class'), 'a b c');
 node.removeAttribute('class');
 assert(node.classList.length, 0);
-assert(node.getAttribute('class'), '');
+assert(node.getAttribute('class'), null, 'no class attribute');
+assert(document.createElement('div').getAttribute('class'), null, 'never set class attribute');
+node.className = '';
+assert(node.getAttribute('class'), '', 'empty class attribute');
+node.removeAttribute('class');
+assert(node.getAttribute('class'), null, 'removed class attribute');
 
 node.className = 'test';
 let clone = node.cloneNode(true);
