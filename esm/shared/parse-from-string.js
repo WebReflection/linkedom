@@ -36,6 +36,27 @@ const attribute = (element, end, attribute, value, active) => {
     attributeChangedCallback(element, attribute.name, null, value);
 };
 
+// htmlparser2 reads <style> and <script> as raw text even inside <svg>, where
+// HTML decodes character references (but not within CDATA sections)
+const isSVGRawText = node => {
+  if (node.localName !== 'style' && node.localName !== 'script')
+    return false;
+  // <foreignObject> and <desc> go back to HTML rules
+  do node = node.parentNode;
+  while (!/^(?:svg|foreignobject|desc)$/.test(node.localName));
+  return node.localName === 'svg';
+};
+
+const decode = raw => raw.split(/(<!\[CDATA\[[\s\S]*?\]\]>)/).map((part, i) => {
+  if (i % 2)
+    return part;
+  let text = '';
+  const parser = new Parser({ontext(chunk) { text += chunk; }});
+  // without any "<" the whole part is parsed as text
+  parser.end(part.replace(/</g, '&lt;'));
+  return text;
+}).join('');
+
 export const isNotParsing = () => notParsing;
 
 export const parseFromString = (document, isHTML, markupLanguage) => {
@@ -93,6 +114,8 @@ export const parseFromString = (document, isHTML, markupLanguage) => {
       if (parsingCData) {
         append(node, document.createCDATASection(text), active);
       } else {
+        if (ownerSVGElement && isSVGRawText(node))
+          text = decode(text);
         append(node, document.createTextNode(text), active);
       }
     },

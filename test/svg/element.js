@@ -47,3 +47,21 @@ assert(svg.getAttribute('class'), 'a b c');
 svg.setAttribute('class', 'd e');
 assert(svg.getAttribute('class'), 'd e');
 assert(svg.namespaceURI, 'http://www.w3.org/2000/svg');
+
+// <style> and <script> inside <svg> decode character references like browsers do
+const parseSVG = html => parseHTML(`<!doctype html><html><body>${html}</body></html>`).document;
+let html = '<svg><style>.a &gt; .b &amp; .c {}</style><script>1 &lt; 2 &amp;&amp; a</script></svg>';
+document = parseSVG(html);
+assert(document.querySelector('style').textContent, '.a > .b & .c {}', 'svg style is decoded');
+assert(document.querySelector('script').textContent, '1 < 2 && a', 'svg script is decoded');
+assert(document.body.innerHTML, html, 'svg style and script survive a round trip');
+
+document = parseSVG('<svg><style><![CDATA[&gt;]]>&gt;<![CDATA[&amp;]]></style></svg>');
+assert(document.querySelector('style').textContent, '<![CDATA[&gt;]]>><![CDATA[&amp;]]>', 'CDATA sections stay as they are');
+
+document = parseSVG('<svg><foreignObject><style>&gt;</style></foreignObject><desc><script>&gt;</script></desc></svg><style>&gt;</style>');
+assert([...document.querySelectorAll('style, script')].map(el => el.textContent).join(), '&gt;,&gt;,&gt;', 'HTML content stays raw');
+
+document = parseSVG('<svg><style><b> &amp;</style><text>&amp;amp;</text></svg>');
+assert(document.querySelector('style').textContent, '<b> &', '"<" does not become an element');
+assert(document.querySelector('text').textContent, '&amp;', 'other svg text is decoded only once');
