@@ -151,13 +151,17 @@ export class ParentNode extends Node {
   }
 
   getElementsByClassName(className) {
+    // the argument is a space-separated list: an element must
+    // carry every named class, and an empty list matches nothing
+    const classNames = String(className).split(/\s+/).filter(Boolean);
     const elements = new NodeList;
     let {[NEXT]: next, [END]: end} = this;
     while (next !== end) {
       if (
+        classNames.length &&
         next.nodeType === ELEMENT_NODE &&
         next.hasAttribute('class') &&
-        next.classList.has(className)
+        classNames.every(name => next.classList.has(name))
       )
         elements.push(next);
       next = next[NEXT];
@@ -170,6 +174,7 @@ export class ParentNode extends Node {
     let {[NEXT]: next, [END]: end} = this;
     while (next !== end) {
       if (next.nodeType === ELEMENT_NODE && (
+        tagName === '*' ||
         next.localName === tagName ||
         localCase(next) === tagName
       ))
