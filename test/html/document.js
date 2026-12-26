@@ -98,3 +98,12 @@ const issue187 = (new DOMParser).parseFromString(`<!DOCTYPE html><html><head></h
 issue187.body.innerHTML = '<span></span>';
 let span = issue187.body.firstElementChild;
 assert(span.ownerDocument.body, issue187.body);
+
+const {document: byClass} = parseHTML('<div class="a"><span class="a b"></span><span class="b"></span></div>');
+assert(byClass.getElementsByClassName('a').length, 2, 'getElementsByClassName single class');
+assert(byClass.getElementsByClassName('a b').length, 1, 'getElementsByClassName requires every named class');
+assert(byClass.getElementsByClassName(' b  a ').length, 1, 'getElementsByClassName ignores extra whitespace');
+assert(byClass.getElementsByClassName('').length, 0, 'getElementsByClassName empty list matches nothing');
+assert(byClass.querySelector('div').getElementsByClassName('a b').length, 1, 'element getElementsByClassName with multiple classes');
+assert(byClass.getElementsByTagName('*').length, 3, 'getElementsByTagName("*") returns every element');
+assert(byClass.getElementsByTagName('span').length, 2, 'getElementsByTagName still matches by name');
