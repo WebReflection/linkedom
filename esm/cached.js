@@ -109,7 +109,10 @@ defineProperties(ParentNode.prototype, {
     return insertBefore.call(this, node, before);
   }},
   getElementsByClassName: {value(className) {
-    return this.querySelectorAll('.' + className);
+    const classNames = String(className).split(/\s+/).filter(Boolean);
+    return classNames.length ?
+      this.querySelectorAll('.' + classNames.join('.')) :
+      this.querySelectorAll(':not(*)');
   }},
   getElementsByTagName: {value(tagName) {
     return this.querySelectorAll(tagName);
