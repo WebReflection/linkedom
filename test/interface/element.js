@@ -94,3 +94,12 @@ const xmlDocWithEmptyAttrFromSet = parser.parseFromString(`<hierarchy><android.v
 assert(xmlDocWithEmptyAttrFromSet.firstChild.getAttribute('style'), '');
 assert(xmlDocWithEmptyAttrFromSet.firstChild.outerHTML, '<android.view.View style="" />');
 assert(xmlDocWithEmptyAttrFromSet.innerHTML, '<android.view.View style="" />');
+
+// position keywords are ASCII case-insensitive
+const {document: adjacent} = parseHTML('<html><div><p>x</p></div></html>');
+const p = adjacent.querySelector('p');
+p.insertAdjacentText('AfterBegin', 'a');
+p.insertAdjacentHTML('BeforeEnd', '<i>b</i>');
+p.insertAdjacentText('BEFOREBEGIN', 'c');
+p.insertAdjacentText('afterEnd', 'd');
+assert(adjacent.querySelector('div').innerHTML, 'c<p>ax<i>b</i></p>d', 'mixed case positions');
