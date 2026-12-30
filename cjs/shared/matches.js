@@ -98,12 +98,29 @@ const adapter = {
   findOne
 };
 
+// `childNodes` is rebuilt on every access, and css-select asks for the siblings
+// of each candidate element: read them once per parent. The cache must not
+// outlive a query, as the tree might change between two queries.
+const cachedSiblings = () => {
+  const cache = new Map;
+  return {
+    ...adapter,
+    getSiblings(element) {
+      const key = element.parentNode || element;
+      let siblings = cache.get(key);
+      if (!siblings)
+        cache.set(key, siblings = getSiblings(element));
+      return siblings;
+    }
+  };
+};
+
 const prepareMatch = (element, selectors) => CSSselect.compile(
   selectors,
   {
     context: selectors.includes(':scope') ? element : void 0,
     xmlMode: !ignoreCase(element),
-    adapter
+    adapter: cachedSiblings()
   }
 );
 exports.prepareMatch = prepareMatch;

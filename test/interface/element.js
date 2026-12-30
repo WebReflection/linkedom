@@ -94,3 +94,26 @@ const xmlDocWithEmptyAttrFromSet = parser.parseFromString(`<hierarchy><android.v
 assert(xmlDocWithEmptyAttrFromSet.firstChild.getAttribute('style'), '');
 assert(xmlDocWithEmptyAttrFromSet.firstChild.outerHTML, '<android.view.View style="" />');
 assert(xmlDocWithEmptyAttrFromSet.innerHTML, '<android.view.View style="" />');
+
+// sibling selectors must read the siblings of a parent only once per query
+const {document: siblingsDocument} = parseHTML(`<div>${'<p></p>'.repeat(4)}</div>`);
+const siblingsParent = siblingsDocument.querySelector('div');
+let childNodesOwner = Object.getPrototypeOf(siblingsParent);
+while (!Object.getOwnPropertyDescriptor(childNodesOwner, 'childNodes'))
+  childNodesOwner = Object.getPrototypeOf(childNodesOwner);
+const childNodesGetter = Object.getOwnPropertyDescriptor(childNodesOwner, 'childNodes');
+let childNodesReads = 0;
+Object.defineProperty(siblingsParent, 'childNodes', {
+  configurable: true,
+  get() {
+    childNodesReads++;
+    return childNodesGetter.get.call(this);
+  }
+});
+assert(siblingsDocument.querySelectorAll('p + p').length, 3);
+assert(childNodesReads <= 2, true, `childNodes read ${childNodesReads} times`);
+delete siblingsParent.childNodes;
+
+// the cache must not survive the query
+siblingsParent.insertAdjacentHTML('beforeend', '<p></p>');
+assert(siblingsDocument.querySelectorAll('p + p').length, 4);
