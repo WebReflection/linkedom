@@ -359,7 +359,7 @@ class Element extends ParentNode {
   // <insertAdjacent>
   insertAdjacentElement(position, element) {
     const {parentElement} = this;
-    switch (position) {
+    switch (String(position).toLowerCase()) {
       case 'beforebegin':
         if (parentElement) {
           parentElement.insertBefore(element, this);
