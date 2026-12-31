@@ -47,3 +47,19 @@ assert(svg.getAttribute('class'), 'a b c');
 svg.setAttribute('class', 'd e');
 assert(svg.getAttribute('class'), 'd e');
 assert(svg.namespaceURI, 'http://www.w3.org/2000/svg');
+
+document = parseHTML(
+  '<clipPath></clipPath>' +
+  '<svg><defs><clipPath><rect /></clipPath><linearGradient /><feGaussianBlur /></defs><textPath /><foreignObject /></svg>'
+).document;
+assert(document.firstElementChild.localName, 'clippath', 'HTML element outside <svg> stays lowercase');
+assert(
+  document.toString(),
+  '<clippath></clippath><svg><defs><clipPath><rect /></clipPath><linearGradient /><feGaussianBlur /></defs><textPath /><foreignObject /></svg>',
+  'canonical SVG element names restored in HTML'
+);
+assert(document.querySelector('svg clipPath').localName, 'clipPath', 'canonical SVG localName');
+
+document = (new DOMParser).parseFromString('<svg><clippath /><CustomTag /></svg>', 'image/svg+xml');
+assert(document.documentElement.firstChild.localName, 'clippath', 'XML SVG preserves lowercase tag name');
+assert(document.documentElement.lastChild.localName, 'CustomTag', 'XML SVG preserves mixed-case tag name');

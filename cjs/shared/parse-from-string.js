@@ -37,6 +37,46 @@ const attribute = (element, end, attribute, value, active) => {
     attributeChangedCallback(element, attribute.name, null, value);
 };
 
+const svgTagNames = new Map([
+  'altGlyph',
+  'altGlyphDef',
+  'altGlyphItem',
+  'animateColor',
+  'animateMotion',
+  'animateTransform',
+  'clipPath',
+  'feBlend',
+  'feColorMatrix',
+  'feComponentTransfer',
+  'feComposite',
+  'feConvolveMatrix',
+  'feDiffuseLighting',
+  'feDisplacementMap',
+  'feDistantLight',
+  'feDropShadow',
+  'feFlood',
+  'feFuncA',
+  'feFuncB',
+  'feFuncG',
+  'feFuncR',
+  'feGaussianBlur',
+  'feImage',
+  'feMerge',
+  'feMergeNode',
+  'feMorphology',
+  'feOffset',
+  'fePointLight',
+  'feSpecularLighting',
+  'feSpotLight',
+  'feTile',
+  'feTurbulence',
+  'foreignObject',
+  'glyphRef',
+  'linearGradient',
+  'radialGradient',
+  'textPath'
+].map(name => [name.toLowerCase(), name]));
+
 const isNotParsing = () => notParsing;
 exports.isNotParsing = isNotParsing;
 
@@ -61,7 +101,7 @@ const parseFromString = (document, isHTML, markupLanguage) => {
       let create = true;
       if (isHTML) {
         if (ownerSVGElement) {
-          node = append(node, document.createElementNS(SVG_NAMESPACE, name), active);
+          node = append(node, document.createElementNS(SVG_NAMESPACE, svgTagNames.get(name) || name), active);
           node.ownerSVGElement = ownerSVGElement;
           create = false;
         }
