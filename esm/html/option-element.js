@@ -13,7 +13,11 @@ class HTMLOptionElement extends HTMLElement {
   }
 
   /* c8 ignore start */
-  get value() { return stringAttribute.get(this, 'value'); }
+  get value() {
+    return this.hasAttribute('value') ?
+      stringAttribute.get(this, 'value') :
+      this.textContent.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ | $/g, '');
+  }
   set value(value) { stringAttribute.set(this, 'value', value); }
   /* c8 ignore stop */
 
