@@ -35,7 +35,14 @@ class HTMLSelectElement extends HTMLElement {
   set name(value) { this.setAttribute('name', value); }
   /* c8 ignore stop */
 
-  get value() { return this.querySelector('option[selected]')?.value; }
+  get value() {
+    let option = this.querySelector('option[selected]');
+    // a drop-down with nothing marked as selected shows its first enabled option
+    if (!option && !this.hasAttribute('multiple') && !(this.getAttribute('size') > 1))
+      option = [...this.querySelectorAll('option:not([disabled])')]
+        .find(({parentElement}) => !parentElement.matches('optgroup[disabled]'));
+    return option?.value;
+  }
 }
 
 registerHTMLClass(tagName, HTMLSelectElement);
